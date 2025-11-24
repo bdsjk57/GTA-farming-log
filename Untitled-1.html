@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>GTA Simple Logger</title>
+  <style>
+    body { background:#121212; color:white; font-family:Arial; text-align:center; padding:30px; }
+    button {
+      background:#2c7; border:none; padding:12px 20px; margin:10px;
+      border-radius:10px; color:black; font-size:16px; font-weight:bold; cursor:pointer;
+    }
+    button:hover { background:#39e085; }
+    #clock { font-size:20px; margin-bottom:25px; color:#8be; }
+  </style>
+</head>
+
+<body>
+  <h2>GTA Simple Logger</h2>
+
+  <!-- Live Clock -->
+  <div id="clock">Time loading...</div>
+
+  <!-- Buttons -->
+  <button onclick="sendLog('+10 Supplies')">+10 Supplies</button>
+  <button onclick="sendLog('Sold Stock')">Sold Stock</button>
+
+  <!-- Status message -->
+  <div id="status" style="margin-top:20px; opacity:.8;"></div>
+
+  <script>
+    const WEBHOOK_URL = "YOUR_WEBHOOK_URL_HERE";
+
+    // Live clock update
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clock").innerText = now.toLocaleString();
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Send to Discord
+    async function sendLog(action) {
+      const time = document.getElementById("clock").innerText;
+      const message = `**GTA Log**\nAction: ${action}\nTime: ${time}`;
+
+      try {
+        await fetch(WEBHOOK_URL, {
+          method:"POST",
+          headers:{ "Content-Type":"application/json" },
+          body:JSON.stringify({ content: message })
+        });
+        document.getElementById("status").innerText = `✔ Sent: ${action} at ${time}`;
+      } catch (err) {
+        document.getElementById("status").innerText = "❌ Failed to send!";
+      }
+    }
+  </script>
+
+</body>
+</html>
+
+    
